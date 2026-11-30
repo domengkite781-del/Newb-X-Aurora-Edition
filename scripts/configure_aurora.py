@@ -15,11 +15,19 @@ import re
 import sys
 
 
+# ---------------------------------------------------------
+# SOURCE PATHS
+# ---------------------------------------------------------
+
 ROOT = (
     Path(sys.argv[1]).resolve()
     if len(sys.argv) > 1
     else Path(__file__).resolve().parents[1]
 )
+
+CONFIG_FILE = ROOT / "src" / "newb" / "config.h"
+PACK_CONFIG_FILE = ROOT / "src" / "newb" / "pack_config.toml"
+
 
 # ---------------------------------------------------------
 # LUMINARA VISUAL CONFIGURATION
@@ -86,8 +94,7 @@ SETTINGS = {
 }
 
 
-# Optional shader switches.
-# These are enabled only if the upstream source defines them.
+# Optional switches
 SWITCHES = {
     "NL_WATER_REFL_MASK": "1",
     "NL_CLOUD_AURORA_REFLECTION": "1",
@@ -99,12 +106,7 @@ SWITCHES = {
 # ---------------------------------------------------------
 
 def set_define(source, name, value):
-    """
-    Replace an existing active or commented-out #define.
-    Supports upstream lines such as:
-        #define NAME value
-        //#define NAME value
-    """
+    """Replace an existing active or commented-out define."""
 
     pattern = re.compile(
         r"^[ \t]*(?://[ \t]*)?#define[ \t]+"
@@ -125,10 +127,7 @@ def set_define(source, name, value):
 
 
 def set_optional_define(source, name, value):
-    """
-    Update an optional switch if it exists.
-    Missing optional switches do not stop the build.
-    """
+    """Update an optional switch if it exists."""
 
     pattern = re.compile(
         r"^[ \t]*(?://[ \t]*)?#define[ \t]+"
@@ -149,9 +148,7 @@ def set_optional_define(source, name, value):
 
 
 def replace_toml_value(source, key, value):
-    """
-    Replace an existing top-level TOML value.
-    """
+    """Replace an existing top-level TOML value."""
 
     pattern = re.compile(
         r"^" + re.escape(key) + r"\s*=.*$",
