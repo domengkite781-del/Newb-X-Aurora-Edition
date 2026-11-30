@@ -1,0 +1,74 @@
+
+name: Build Newb X Aurora (Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/build-android.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Aurora project
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Newb X source
+        uses: actions/checkout@v4
+        with:
+          repository: devendrn/newb-x-mcbe
+          ref: 13e9c87749855cba8da7e381edaf586b9c8fd01f
+          path: upstream
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Apply Aurora configuration
+        run: python scripts/configure_aurora.py upstream
+
+      - name: Install build requirements
+        working-directory: upstream
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Set up shader compiler and material data
+        working-directory: upstream
+        run: ./build.sh setup
+
+      - name: Build Android resource pack
+        working-directory: upstream
+        run: ./build.sh pack -p android
+
+      - name: Stage Android package
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t packs < <(find . -type f -name '*.mcpack' -not -path './.git/*' | sort)
+          if [ "${#packs[@]}" -ne 1 ]; then
+            echo "Expected exactly one .mcpack, found ${#packs[@]}"
+            printf '%s\n' "${packs[@]}"
+            exit 1
+          fi
+          mkdir -p ../dist
+          cp "${packs[0]}" ../dist/Newb-X-Aurora-Android.mcpack
+          test -s ../dist/Newb-X-Aurora-Android.mcpack
+
+      - name: Upload Android pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: Newb-X-Aurora-Android
+          path: dist/Newb-X-Aurora-Android.mcpack
+          if-no-files-found: error
+          retention-days: 14
+          
