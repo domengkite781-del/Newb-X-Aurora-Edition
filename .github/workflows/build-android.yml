@@ -1,5 +1,5 @@
 
-name: Build Newb X Aurora (Android)
+name: Build Newb X Luminara (Android)
 
 on:
   workflow_dispatch:
@@ -15,9 +15,11 @@ permissions:
 
 jobs:
   build:
+    name: Build Luminara Android Pack
     runs-on: ubuntu-latest
+
     steps:
-      - name: Check out Aurora project
+      - name: Check out Luminara project
         uses: actions/checkout@v4
 
       - name: Check out pinned Newb X source
@@ -32,7 +34,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Apply Aurora configuration
+      - name: Apply Luminara configuration
         run: python scripts/configure_aurora.py upstream
 
       - name: Install build requirements
@@ -54,21 +56,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t packs < <(find . -type f -name '*.mcpack' -not -path './.git/*' | sort)
+
+          mapfile -t packs < <(
+            find . -type f -name '*.mcpack' -not -path './.git/*' | sort
+          )
+
           if [ "${#packs[@]}" -ne 1 ]; then
             echo "Expected exactly one .mcpack, found ${#packs[@]}"
             printf '%s\n' "${packs[@]}"
             exit 1
           fi
-          mkdir -p ../dist
-          cp "${packs[0]}" ../dist/Newb-X-Aurora-Android.mcpack
-          test -s ../dist/Newb-X-Aurora-Android.mcpack
 
-      - name: Upload Android pack
+          mkdir -p ../dist
+
+          cp "${packs[0]}" \
+            ../dist/Newb-X-Luminara-Android.mcpack
+
+          test -s ../dist/Newb-X-Luminara-Android.mcpack
+
+      - name: Upload Luminara Android pack
         uses: actions/upload-artifact@v4
         with:
-          name: Newb-X-Aurora-Android
-          path: dist/Newb-X-Aurora-Android.mcpack
+          name: Newb-X-Luminara-Android
+          path: dist/Newb-X-Luminara-Android.mcpack
           if-no-files-found: error
           retention-days: 14
           
