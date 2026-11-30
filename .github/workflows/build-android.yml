@@ -20,17 +20,17 @@ jobs:
 
     steps:
       - name: Check out Luminara project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check out pinned Newb X source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: devendrn/newb-x-mcbe
           ref: 13e9c87749855cba8da7e381edaf586b9c8fd01f
           path: upstream
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -75,7 +75,7 @@ jobs:
           test -s ../dist/Newb-X-Luminara-Android.mcpack
 
       - name: Upload Luminara Android pack
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Newb-X-Luminara-Android
           path: dist/Newb-X-Luminara-Android.mcpack
